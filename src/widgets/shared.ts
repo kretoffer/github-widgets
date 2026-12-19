@@ -2,16 +2,16 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 
 export const colors = {
-  primary: "#4493f8",
-  secondary: "#a1a1a1",
-  background: "#0d1117",
-  surface: "#161b22",
-  text: "#e6edf3",
-  border: "#30363d",
-  success: "#3fb950",
-  warning: "#a371f7",
-  header: "#f0f0f0",
-  widget_border: "#0000",
+  primary: "var(--widget-primary, #4493f8)",
+  secondary: "var(--widget-secondary, #a1a1a1)",
+  background: "var(--widget-background, #0d1117)",
+  surface: "var(--widget-surface, #161b22)",
+  text: "var(--widget-text, #e6edf3)",
+  border: "var(--widget-border, #30363d)",
+  success: "var(--widget-success, #3fb950)",
+  warning: "var(--widget-warning, #a371f7)",
+  header: "var(--widget-header, #f0f0f0)",
+  widget_border: "var(--widget-widget-border, #0000)",
 };
 export const fonts = { large: 28, big: 16, medium: 15, small: 12, tiny: 11 };
 export function textColor(text: string) {
@@ -81,7 +81,16 @@ export type User = {
   handle: string;
   values: Record<string, number>;
 };
+export type LeetData = {
+  username: string;
+  ranking: number;
+  solved: { difficulty: string; count: number }[];
+  calendar: Record<string, number>;
+};
 export type Data = {
+  "contribution-graph": Record<string, number>;
+  "leetcode-stats": LeetData;
+  "leetcode-streak": LeetData;
   "user-stats": User;
   "contribution-streak": Streak;
   "issues-list": Issue[];

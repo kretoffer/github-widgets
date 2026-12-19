@@ -194,3 +194,59 @@ test("repository cards adapt to absent descriptions and honor animation", () => 
     ).not.toContain("animation: repo-appear");
   }
 });
+
+test("GitHub contribution graph loads both years and caches data", async () => {
+  const response = {
+    data: {
+      user: {
+        contributionsCollection: {
+          contributionCalendar: {
+            weeks: [
+              {
+                contributionDays: [
+                  { date: "2026-01-01", contributionCount: 3 },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    },
+  };
+  const fetch = vi.fn().mockImplementation(async () => Response.json(response));
+  vi.stubGlobal("fetch", fetch);
+  const data = await load("contribution-graph", "graph-test");
+  expect(data).toEqual({ "2026-01-01": 3 });
+  expect(fetch).toHaveBeenCalledTimes(2);
+  await load("contribution-graph", "graph-test");
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+test("LeetCode stats and streak parse public data and report missing users", async () => {
+  const profile = {
+    data: {
+      matchedUser: {
+        username: "example",
+        profile: { ranking: 42 },
+        submitStats: { acSubmissionNum: [{ difficulty: "All", count: 5 }] },
+        userCalendar: {
+          submissionCalendar: JSON.stringify({ "1767225600": 2 }),
+        },
+      },
+    },
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(Response.json(profile))
+      .mockResolvedValueOnce(Response.json({ data: { matchedUser: null } })),
+  );
+  const data = (await load(
+    "leetcode-stats",
+    "example",
+  )) as (typeof fixture)["leetcode-stats"];
+  expect(data.calendar["2026-01-01"]).toBe(2);
+  expect(data.solved[0].count).toBe(5);
+  expect((await api("leetcode-streak/missing")).status).toBe(404);
+});

@@ -27,6 +27,9 @@ import { render } from "../widgets/render";
 import type { Id, Data, Icons } from "../widgets/shared";
 
 const symbols: Record<Id, typeof BarChart3> = {
+  "contribution-graph": Activity,
+  "leetcode-stats": CodeXml,
+  "leetcode-streak": Flame,
   "user-stats": BarChart3,
   "contribution-streak": Flame,
   "most-used-languages": CodeXml,
@@ -133,6 +136,14 @@ export default function Builder() {
           {...{ id, user, setUser, repo, setRepo }}
         />
       </main>
+      <footer className="site-footer">
+        <a
+          href="https://github.com/kretoffer/github-widgets"
+          aria-label="GitHub Widgets on GitHub"
+        >
+          <span className="github-mark" aria-hidden="true" /> GitHub
+        </a>
+      </footer>
     </div>
   );
 }
@@ -253,7 +264,9 @@ function Editor({
             }}
           >
             <label className="grow">
-              GitHub username
+              {id.startsWith("leetcode-")
+                ? "LeetCode username"
+                : "GitHub username"}
               <div className="relative">
                 <UserRound className="prefix" />
                 <input
@@ -333,7 +346,10 @@ function Editor({
                     (!busy &&
                       (source === "local"
                         ? "Choose your technologies."
-                        : "Enter a GitHub " +
+                        : "Enter a " +
+                          (id.startsWith("leetcode-")
+                            ? "LeetCode "
+                            : "GitHub ") +
                           (source === "repo"
                             ? "username and repository"
                             : "username") +

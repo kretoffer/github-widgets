@@ -8,6 +8,7 @@ import {
   type Icons,
 } from "./shared";
 import type { Inputs } from "./registry";
+import { compute } from "../server/streak";
 import { metrics } from "./metrics";
 import { languages } from "./languages";
 import base from "./templates/base";
@@ -117,6 +118,60 @@ export function skills(icons: Icons, o: Inputs) {
   return elements;
 }
 const renderers: { [K in Id]: (data: Data[K], o: Inputs) => Body } = {
+  "contribution-graph": (days, o) => {
+    const count = o.period === "month" ? 35 : 371,
+      width = +o.width - 50,
+      cell = Math.min(
+        14,
+        (width - 3 * (Math.ceil(count / 7) - 1)) / Math.ceil(count / 7),
+      );
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    const day = 86400000,
+      last = today.getTime() + (6 - today.getUTCDay()) * day;
+    const cells = Array.from({ length: count }, (_, i) => {
+      const date = new Date(last - (count - 1 - i) * day)
+          .toISOString()
+          .slice(0, 10),
+        value = days[date] ?? 0;
+      const opacity = value ? Math.min(1, 0.35 + value * 0.13) : 0;
+      return `<rect x="${((i / 7) | 0) * (cell + 3)}" y="${(i % 7) * (cell + 3)}" width="${cell}" height="${cell}" rx="2" fill="${opacity ? "var(--widget-success, #3fb950)" : "var(--widget-border, #30363d)"}" opacity="${opacity || 0.55}"><title>${date}: ${value} contributions</title></rect>`;
+    }).join("");
+    const height = 7 * (cell + 3) + 32;
+    return [
+      Math.ceil(height + (o["header-text"] ? 50 : 0) + 20),
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><g transform="translate(8 8)">${cells}</g></svg>`,
+    ];
+  },
+  "leetcode-streak": (data, o) => {
+    const [height, svg] = renderers["contribution-streak"](
+      compute(data.calendar),
+      o,
+    );
+    return [height, svg.replace("Total Contributions", "Total Submissions")];
+  },
+  "leetcode-stats": (data, o) => {
+    const values = Object.fromEntries(
+      data.solved.map((x) => [x.difficulty, x.count]),
+    );
+    const rows = [
+      ["Solved", values.All ?? 0],
+      ["Easy", values.Easy ?? 0],
+      ["Medium", values.Medium ?? 0],
+      ["Hard", values.Hard ?? 0],
+      ["Ranking", data.ranking],
+    ];
+    const body = rows
+      .map(
+        ([name, value]) =>
+          `<div class="leet-row"><span>${name}</span><strong>${Number(value).toLocaleString("en-US")}</strong></div>`,
+      )
+      .join("");
+    return [
+      Math.ceil(32 + rows.length * 38 + (o["header-text"] ? 50 : 0)),
+      `<style>.leet-row{display:flex;justify-content:space-between;gap:16px;padding:9px 12px;border-bottom:1px solid var(--widget-border,#30363d);color:var(--widget-secondary,#a1a1a1)}.leet-row strong{color:var(--widget-text,#e6edf3)}</style><div style="animation:leet-appear ${+o["animation-duration"]}s ease both">${body}</div><style>@keyframes leet-appear{from{opacity:0}to{opacity:1}}</style>`,
+    ];
+  },
   "repo-info": (r, o) => repository([r], o),
   "now-working-on": (r, o) => repository([r], o),
   "most-starred": (r, o) => repository(r, o, true),
@@ -231,7 +286,9 @@ const renderers: { [K in Id]: (data: Data[K], o: Inputs) => Body } = {
 export function render<K extends Id>(id: K, data: Data[K], o: Inputs) {
   const [height, widget_content] = renderers[id](data, o);
   return base({
-    height,
+    height: height + (o.subtitle ? 36 : 0),
+    subtitle: o.subtitle,
+    theme: o.theme,
     width: +o.width,
     content_width: +o.width - 20,
     header_text: o["header-text"],

@@ -586,3 +586,28 @@ small,
     padding-block: 10px;
   }
 }
+
+.site-footer {
+  max-width: 1610px;
+  margin: 0 auto;
+  padding: 24px 3vw 32px;
+  border-top: 1px solid var(--line);
+  color: var(--secondary);
+}
+.site-footer a {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+.site-footer a:hover {
+  color: var(--ink);
+}
+.github-mark {
+  width: 20px;
+  height: 20px;
+  display: inline-block;
+  background: currentColor;
+  mask: url("/static/github-logo.svg") center / contain no-repeat;
+}

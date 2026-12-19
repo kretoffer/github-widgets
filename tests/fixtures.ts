@@ -9,6 +9,19 @@ const repo = {
   forks: 1,
 };
 export const fixture: Data = {
+  "contribution-graph": { "2026-01-01": 2 },
+  "leetcode-stats": {
+    username: "a",
+    ranking: 42,
+    solved: [{ difficulty: "All", count: 4 }],
+    calendar: { "2026-01-01": 2 },
+  },
+  "leetcode-streak": {
+    username: "a",
+    ranking: 42,
+    solved: [{ difficulty: "All", count: 4 }],
+    calendar: { "2026-01-01": 2 },
+  },
   "user-stats": {
     name: "A",
     handle: "@a",

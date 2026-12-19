@@ -216,9 +216,82 @@ async function streak(user: string) {
   }
   return compute(days);
 }
+
+async function contributions(user: string) {
+  const now = new Date(),
+    year = now.getUTCFullYear();
+  const query = `query($login:String!, $from:DateTime!, $to:DateTime!){user(login:$login){contributionsCollection(from:$from,to:$to){contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}`;
+  const days: Record<string, number> = {};
+  for (const y of [year - 1, year]) {
+    const result = await get<Calendar>("/graphql", {
+      query,
+      variables: {
+        login: user,
+        from: y + "-01-01T00:00:00Z",
+        to: y + "-12-31T23:59:59Z",
+      },
+    });
+    if (!result.data?.user || result.errors?.length)
+      throw new ApiError(502, "Could not load contribution history.");
+    for (const week of result.data.user.contributionsCollection
+      .contributionCalendar.weeks)
+      for (const day of week.contributionDays)
+        days[day.date] = day.contributionCount;
+  }
+  return days;
+}
+type LeetResponse = {
+  data?: {
+    matchedUser?: {
+      username: string;
+      profile: { ranking: number };
+      submitStats: { acSubmissionNum: { difficulty: string; count: number }[] };
+      userCalendar: { submissionCalendar: string };
+    };
+  };
+  errors?: unknown[];
+};
+async function leetcode(user: string) {
+  const query = `query($username:String!){matchedUser(username:$username){username profile{ranking} submitStats{acSubmissionNum{difficulty count}} userCalendar{submissionCalendar}}}`;
+  const response = await fetch("https://leetcode.com/graphql/", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "User-Agent": "github-widgets",
+    },
+    body: JSON.stringify({ query, variables: { username: user } }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(15000),
+  });
+  if (response.status === 429)
+    throw new ApiError(429, "LeetCode rate limit reached.");
+  if (!response.ok) throw new ApiError(502, "LeetCode is unavailable.");
+  const result: LeetResponse = await response.json();
+  if (result.errors?.length)
+    throw new ApiError(502, "Unable to load LeetCode data.");
+  const profile = result.data?.matchedUser;
+  if (!profile) throw new ApiError(404, "LeetCode user not found.");
+  const raw = JSON.parse(profile.userCalendar.submissionCalendar) as Record<
+    string,
+    number
+  >;
+  const calendar: Record<string, number> = {};
+  for (const [stamp, count] of Object.entries(raw))
+    calendar[new Date(Number(stamp) * 1000).toISOString().slice(0, 10)] = count;
+  return {
+    username: profile.username,
+    ranking: profile.profile.ranking,
+    solved: profile.submitStats.acSubmissionNum,
+    calendar,
+  };
+}
 const loaders: { [K in Id]: (user: string, name: string) => Promise<Data[K]> } =
   {
     "user-stats": userStats,
+    "contribution-graph": contributions,
+    "leetcode-stats": leetcode,
+    "leetcode-streak": leetcode,
     "most-used-languages": languages,
     "contribution-streak": streak,
     "repo-info": async (user, name) =>

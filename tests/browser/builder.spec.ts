@@ -17,7 +17,11 @@ for (const id of ids)
         .getByRole("button", { name: "Add Python", exact: true })
         .click();
     } else {
-      await page.getByLabel("GitHub username").fill("a");
+      await page
+        .getByLabel(
+          id.startsWith("leetcode-") ? "LeetCode username" : "GitHub username",
+        )
+        .fill("a");
       if (source === "repo")
         await page.getByLabel("Repository", { exact: true }).fill("b");
       await page.getByRole("button", { name: "Load data" }).click();
@@ -27,7 +31,7 @@ for (const id of ids)
     page.on("request", (req) => {
       if (req.url().startsWith("http")) requests.push(req.url());
     });
-    await page.getByLabel("Heading").fill("A & <B>");
+    await page.getByLabel("Title", { exact: true }).fill("A & <B>");
     await page.getByRole("spinbutton", { name: "Width (px)" }).fill("640");
     if (id === "most-used-languages") {
       await page.getByLabel("Layout").selectOption("donut");
@@ -170,7 +174,7 @@ test("studio follows browser colors on load and while editing", async ({
   const dark = "rgb(16, 18, 25)",
     light = "rgb(247, 248, 251)";
   await expect(studio).toHaveCSS("background-color", dark);
-  await page.getByLabel("Heading").fill("My stats");
+  await page.getByLabel("Title", { exact: true }).fill("My stats");
   await page.emulateMedia({ colorScheme: "light" });
   await expect(studio).toHaveCSS("background-color", light);
   await page.getByRole("button", { name: "Toggle theme" }).click();
@@ -179,7 +183,9 @@ test("studio follows browser colors on load and while editing", async ({
   await expect(studio).toHaveCSS("color-scheme", "light dark");
   await page.emulateMedia({ colorScheme: "light" });
   await expect(studio).toHaveCSS("background-color", light);
-  await expect(page.getByLabel("Heading")).toHaveValue("My stats");
+  await expect(page.getByLabel("Title", { exact: true })).toHaveValue(
+    "My stats",
+  );
 });
 
 test("stack section titles are smaller centered headings and never blank", async ({
@@ -297,4 +303,46 @@ test("repository cards fit content with and without descriptions", async ({
   expect(geometry.description).toBe(false);
   expect(geometry.widget).toBeLessThanOrEqual(geometry.viewport);
   expect(geometry.viewport - geometry.widget).toBeLessThan(50);
+});
+
+test("widget follows viewer theme and footer links to GitHub", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(
+    page.getByRole("link", { name: "GitHub Widgets on GitHub" }),
+  ).toHaveAttribute("href", "https://github.com/kretoffer/github-widgets");
+  await page.getByRole("button", { name: "Tech Stack", exact: true }).click();
+  await page.getByRole("button", { name: "Add Python", exact: true }).click();
+  await page.getByRole("combobox", { name: "Theme" }).selectOption("auto");
+  await page.getByLabel("Subtitle").fill("My tools");
+  const preview = page.getByRole("img", { name: "Tech Stack preview" });
+  await expect(preview).toBeVisible();
+  const colors = await preview.evaluate(async (el: HTMLImageElement) => {
+    const svg = await (await fetch(el.src)).text();
+    const frame = document.createElement("iframe");
+    document.body.append(frame);
+    frame.contentDocument!.body.innerHTML = svg;
+    const color = frame.contentWindow!.getComputedStyle(
+      frame.contentDocument!.querySelector(".widget")!,
+    ).backgroundColor;
+    const subtitle =
+      frame.contentDocument!.querySelector(".widget-subtitle")?.textContent;
+    frame.remove();
+    return { color, subtitle };
+  });
+  expect(colors).toEqual({ color: "rgb(13, 17, 23)", subtitle: "My tools" });
+  await page.emulateMedia({ colorScheme: "light" });
+  const light = await preview.evaluate(async (el: HTMLImageElement) => {
+    const frame = document.createElement("iframe");
+    document.body.append(frame);
+    frame.contentDocument!.body.innerHTML = await (await fetch(el.src)).text();
+    const color = frame.contentWindow!.getComputedStyle(
+      frame.contentDocument!.querySelector(".widget")!,
+    ).backgroundColor;
+    frame.remove();
+    return color;
+  });
+  expect(light).toBe("rgb(255, 255, 255)");
 });

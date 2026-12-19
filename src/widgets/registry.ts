@@ -42,14 +42,29 @@ function widget(
     name,
     source,
     fields: {
-      "header-text": { label: "Heading", value: header },
+      "header-text": { label: "Title", value: header },
+      subtitle: { label: "Subtitle", value: "" },
       width: number("Width (px)", 500, 300, 1600),
-      theme: { label: "Theme", value: "default", choices: ["default"] },
+      theme: {
+        label: "Theme",
+        value: "default",
+        choices: ["default", "light", "auto"],
+      },
       ...fields,
     } as Record<string, Field>,
   };
 }
 export const widgets = {
+  "contribution-graph": widget("Contribution Graph", "Contributions", {
+    period: { label: "Period", value: "year", choices: ["month", "year"] },
+    ...animation(0.5, 10),
+  }),
+  "leetcode-stats": widget("LeetCode Stats", "LeetCode Stats", {
+    ...animation(0.5, 10),
+  }),
+  "leetcode-streak": widget("LeetCode Streak", "LeetCode Streak", {
+    ...animation(0.5, 10),
+  }),
   "user-stats": widget("User Stats", "", {
     ...columns(1),
     ...animation(0.5),

@@ -49,7 +49,7 @@ A roadmap card generated from repository issues, with status badges (open/closed
 | `count`         | `10`      | Number of issues to show             |
 | `header-text`   | `Roadmap` | Card heading text                    |
 | `width`         | `500`     | Card width in px, `300` – `1600`     |
-| `theme`         | `default` | Predefined widget theme              |
+| `theme`         | `auto`    | Predefined widget theme              |
 | `labels`        | `true`    | Show labels on issue card            |
 | `closed`        | `false`   | Show closed issues                   |
 | `animation-duration` | `0.5` | Time in seconds (s) for **one** issue to appear, not the whole animation. Issues appear one by one; total animation time = `animation-duration × number of issues`. `0` — no animation |
@@ -76,7 +76,7 @@ A stats card for any GitHub user: stars, commits, PRs, issues, followers and mor
 |-----------------|---------|--------------------------------------------------|
 | `columns`      | `1`    | Number of columns, `1` – `4`; auto picks `ceil(sqrt(count))` |
 | `width`        | `500`   | Card width in px, `300` – `1600`                 |
-| `theme`        | `default` | Predefined widget theme                        |
+| `theme`        | `auto`    | Predefined widget theme                        |
 | `animation-duration` | `0.5` | Time in seconds (s) for one metric to appear. `0` — no animation |
 
 Each metric can be toggled with a `show-{key}` parameter, `true` by default:
@@ -119,7 +119,7 @@ A GitHub contribution streak card showing total contributions, current streak wi
 | `header-text`     | —       | Card heading text                                   |
 | `animation-duration` | `0.5`  | Time in seconds (s) for one element to appear. `0` — no animation |
 | `width`           | `500`   | Card width in px, `300` – `1600`                    |
-| `theme`           | `default` | Predefined widget theme                           |
+| `theme`           | `auto`    | Predefined widget theme                           |
 
 The widget computes streaks from the user's full contribution history via GitHub GraphQL API. Data is cached for 1 hour.
 
@@ -152,7 +152,7 @@ The `skills` parameter is a `|`-separated list of items. A token wrapped in `--`
 | `icon-color`    | —       | Override icon color for all tiles (e.g. `#e6edf3`) |
 | `gap`           | `16`    | Gap between tiles in px, `0` – `64`              |
 | `width`         | `500`   | Card width in px, `300` – `1600`                 |
-| `theme`         | `default` | Predefined widget theme                        |
+| `theme`         | `auto`    | Predefined widget theme                        |
 | `animation-duration` | `0.5` | Time in seconds (s) for one element to appear. `0` — no animation |
 
 ### Repository cards
@@ -165,7 +165,7 @@ The `skills` parameter is a `|`-separated list of items. A token wrapped in `--`
 
 Now Working On defaults to the heading `Now working on`. Set `header-text=` to hide it.
 
-Use `lines` (default 2), `show-license`, `show-language`, `show-stars` and `show-forks` (all enabled by default). Most Starred accepts `count` (default 3, up to 100 in the builder). All cards support `animation-duration` (default 0.5 seconds), `header-text`, `theme=default` and `width` (300–1600, default 500).
+Use `lines` (default 2), `show-license`, `show-language`, `show-stars` and `show-forks` (all enabled by default). Most Starred accepts `count` (default 3, up to 100 in the builder). All cards support `animation-duration` (default 0.5 seconds), `header-text`, `theme=auto` and `width` (300–1600, default 500).
 
 ### Most Used Languages
 
@@ -174,6 +174,18 @@ Use `lines` (default 2), `show-license`, `show-language`, `show-stars` and `show
 ```
 
 Choose `layout=inline` (default), `bars`, `compact`, `pie` or `donut`. Set `count` from 1 to 15 (default 5), `columns` from 1 to 4 for compact mode (default 2), and `animation-duration` from 0 to 10 seconds (default 0.5). Defaults include `show-percent=true`, `exclude-forks=true` and `center-percent=false`. The common heading, theme and width settings also apply.
+
+### Contribution Graph
+
+Use `/api/contribution-graph/{username}` to display the GitHub contribution calendar. Set `period=month` or `period=year` (default). The builder loads the calendar once and switches periods locally.
+
+### LeetCode
+
+Use `/api/leetcode-stats/{username}` for solved problem counts and ranking, or `/api/leetcode-streak/{username}` for daily submission streaks. These widgets use LeetCode's public GraphQL endpoint and do not require a GitHub token. The upstream API is undocumented and may change.
+
+### Appearance
+
+Widgets accept `theme=default` for the existing dark theme, `theme=light`, or `theme=auto` (the default) to follow the viewer's color preference. The existing `header-text` parameter sets the title and `subtitle` adds an optional second line.
 
 ## Builder and data API
 

@@ -7,7 +7,7 @@ test.skipIf(process.env.LIVE_GITHUB !== "1")(
   async () => {
     if (!process.env.GITHUB_TOKEN) process.loadEnvFile();
     for (const id of ids) {
-      if (id === "tech-stack") continue;
+      if (id === "tech-stack" || id.startsWith("leetcode-")) continue;
       const path = [
         id,
         "kretoffer",
