@@ -1,6 +1,10 @@
 # State
 
 ## Current
+
+Проект перенесён на Next.js и TypeScript. Восемь виджетов используют общий рендерер в браузере и на сервере. Команды запуска и проверки описаны в README.md и AGENTS.md. Ниже сохранены исторические заметки о версии на Python.
+
+## Archive · FastAPI
 focus: contribution-streak widget: полная реализация через GraphQL (по годам), вычисление streak, 3-боксовый UI с анимированным кольцом-прогрессом + пламенем
 phase: implementing
 task: github-widgets: contribution-streak widget

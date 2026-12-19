@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://github.com/kretoffer/github-widgets">
-    <img src="./static/github-widgets-by-kretoffer.svg" alt="Logo" width="180" height="180">
+    <img src="./public/static/github-widgets-by-kretoffer.svg" alt="Logo" width="180" height="180">
   </a>
 
   <h2 align="center">GitHub widgets by Kretoffer</h2>
@@ -8,7 +8,7 @@
   <p align="center">
     Dynamic SVG widgets for GitHub, ready to embed into your README
     <br />
-    <a href="https://github.com/kretoffer/github-widgets/tree/main/docs"><strong>Explore the docs »</strong></a>
+    <a href="#widgets"><strong>Explore the docs »</strong></a>
     <br />
     <br />
     <a href="https://github.com/kretoffer/github-widgets/issues/new?labels=bug&template=BUG-REPORT.yml">Report Bug</a>
@@ -121,11 +121,15 @@ A GitHub contribution streak card showing total contributions, current streak wi
 | `width`           | `500`   | Card width in px, `300` – `1600`                    |
 | `theme`           | `default` | Predefined widget theme                           |
 
-The widget computes streaks from the user's full contribution history (up to 25 years) via GitHub GraphQL API. Data is cached for 1 hour.
+The widget computes streaks from the user's full contribution history via GitHub GraphQL API. Data is cached for 1 hour.
 
 ### Tech Stack
 
 A skill table card with Simple Icons logos, grouped into sections, for your tech stack.
+
+Choose **Add section**, type a heading, and use **+ Icons** to search the catalog. Drag the grip to reorder a section or drag an icon between sections. The first section groups any existing icons. Section names appear as smaller, centered headings. Clearing a name restores the last nonblank name on blur. Removing a heading keeps its icons in the nearest group or returns to a plain list. **Undo** reverses the last edit.
+
+With an icon focused, use Left and Right to reorder it or Up and Down to change sections. On a section grip, Up and Down move the entire section. Open **Advanced** to paste an existing skills string or edit individual captions.
 
 ![Tech Stack](https://github-widgets.kretoffer.com/api/tech-stack?skills=--Programming%20Languages--%7Cpython%7CFastAPI:fastapi%7C--Databases--%7Cpostgresql&header-text=My%20Stack)
 
@@ -151,44 +155,64 @@ The `skills` parameter is a `|`-separated list of items. A token wrapped in `--`
 | `theme`         | `default` | Predefined widget theme                        |
 | `animation-duration` | `0.6` | Time in seconds (s) for one element to appear. `0` — no animation |
 
-## Self-hosting
+### Repository cards
 
-Run your own instance with Docker:
+| SVG route | Contents |
+|---|---|
+| `/api/repo-info/{username}/{repo}` | A public repository |
+| `/api/now-working-on/{username}` | A repository chosen from recent public activity |
+| `/api/most-starred/{username}` | The most starred repositories among the first 100 returned by GitHub |
 
-```bash
-docker run -e GITHUB_TOKEN=your_token -p 8000:8000 ghcr.io/kretoffer/github-widgets:latest
+Now Working On defaults to the heading `Now working on`. Set `header-text=` to hide it.
+
+Use `lines` (default 2), `show-license`, `show-language`, `show-stars` and `show-forks` (all enabled by default). Most Starred accepts `count` (default 3, up to 100 in the builder). All cards support `header-text`, `theme=default` and `width` (300–1600, default 500).
+
+### Most Used Languages
+
+```md
+![Languages](https://github-widgets.kretoffer.com/api/most-used-languages/kretoffer?layout=donut&center-percent=true)
 ```
 
-Required environment variables (see `.env.example`):
+Choose `layout=inline` (default), `bars`, `compact`, `pie` or `donut`. Set `count` from 1 to 15 (default 5), `columns` from 1 to 4 for compact mode (default 2), and `animation-duration` from 0 to 10 seconds (default 0.7). Defaults include `show-percent=true`, `exclude-forks=true` and `center-percent=false`. The common heading, theme and width settings also apply.
 
-- `GITHUB_TOKEN` — GitHub token used to fetch repository data
+## Builder and data API
 
-Then point your embeds to your own host instead of the public instance.
+Enter a username and, where required, a repository. Choose **Load data** or press Enter. Tech Stack loads a searchable Simple Icons catalog without a GitHub account. Customize the preview, then copy Markdown or the image URL for a dynamic embed. Download SVG saves a snapshot.
+
+The builder inserts `data/` after `/api/` to request JSON, for example `/api/data/user-stats/kretoffer`. Each load may involve several upstream calls. The server caches up to 256 results per process for one hour and coalesces concurrent requests. The browser retains loaded data for the page session and renders edits locally. Issues Roadmap takes the first `count` entries from the latest 100 before filtering closed issues.
+
+## Self-hosting
+
+Use a GitHub token limited to public data. Keep it in the runtime environment. The Docker build excludes local environment files.
+
+```sh
+docker build -t github-widgets .
+docker run --rm --env-file .env -p 8000:8000 github-widgets
+```
+
+Use a publicly reachable HTTPS host for README embeds. Generated links use the builder's current origin.
 
 ## Development
 
-```bash
-uv sync --all-groups
-uv run github-widgets
+Use Node.js 22 and npm. Create `.env` from `.env.example` and set `GITHUB_TOKEN`.
+
+```sh
+npm ci
+npm run dev
 ```
 
-Quality checks:
+Open [localhost:8000](http://localhost:8000). The builder and SVG routes share the TypeScript renderer in `src/widgets/`. GitHub integration lives in `src/server/`.
 
-```bash
-uv run ruff check
-uv run pyright
-uv run pytest
+```sh
+npm run format:check
+npm run check
+npm test
+npm run build
+npx playwright install chromium --only-shell
+npm run test:e2e
 ```
 
-Project layout:
-
-```
-src/
-├── api/                 # FastAPI routes
-├── schemas/             # Pydantic models
-├── templates/           # SVG templates
-└── tools/               # GitHub API and render logic
-```
+Run `npm start` to serve the standalone build. To exercise live GitHub endpoints with the configured token, run `LIVE_GITHUB=1 npm test`. The default suite uses fixtures.
 
 ## License
 
