@@ -1,12 +1,13 @@
 repos:
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.11.0
+  - repo: local
     hooks:
-      - id: ruff
-        args: [--fix, --exit-non-zero-on-fix]
-      - id: ruff-format
-
-  - repo: https://github.com/RobertCraigie/pyright-python
-    rev: v1.1.398
-    hooks:
-      - id: pyright
+      - id: prettier
+        name: Prettier
+        entry: npx --no-install prettier --check
+        language: system
+        files: ^(src|tests)/.*\.(tsx?|css)$
+      - id: typescript
+        name: TypeScript
+        entry: npm run check
+        language: system
+        pass_filenames: false
