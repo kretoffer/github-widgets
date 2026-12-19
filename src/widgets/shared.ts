@@ -85,10 +85,12 @@ export type LeetData = {
   username: string;
   ranking: number;
   solved: { difficulty: string; count: number }[];
+  totals: { difficulty: string; count: number }[];
   calendar: Record<string, number>;
 };
 export type Data = {
   "contribution-graph": Record<string, number>;
+  "leetcode-graph": LeetData;
   "leetcode-stats": LeetData;
   "leetcode-streak": LeetData;
   "user-stats": User;

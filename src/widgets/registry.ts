@@ -56,6 +56,20 @@ function widget(
 }
 export const widgets = {
   "contribution-graph": widget("Contribution Graph", "Contributions", {
+    layout: {
+      label: "Layout",
+      value: "calendar",
+      choices: ["calendar", "line"],
+    },
+    period: { label: "Period", value: "year", choices: ["month", "year"] },
+    ...animation(0.5, 10),
+  }),
+  "leetcode-graph": widget("LeetCode Graph", "Submission Activity", {
+    layout: {
+      label: "Layout",
+      value: "calendar",
+      choices: ["calendar", "line"],
+    },
     period: { label: "Period", value: "year", choices: ["month", "year"] },
     ...animation(0.5, 10),
   }),

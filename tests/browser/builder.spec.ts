@@ -346,3 +346,100 @@ test("widget follows viewer theme and footer links to GitHub", async ({
   });
   expect(light).toBe("rgb(255, 255, 255)");
 });
+
+test("contribution graph switches layout and period without requests", async ({
+  page,
+}) => {
+  await page.route("**/api/data/contribution-graph/**", (route) =>
+    route.fulfill({ json: { "2026-01-01": 4 } }),
+  );
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Contribution Graph", exact: true })
+    .click();
+  await page.getByLabel("GitHub username").fill("a");
+  await page.getByRole("button", { name: "Load data" }).click();
+  const preview = page.getByRole("img", { name: "Contribution Graph preview" });
+  await expect(preview).toBeVisible();
+  const requests: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().startsWith("http")) requests.push(r.url());
+  });
+  await page.getByRole("combobox", { name: "Layout" }).selectOption("line");
+  await page.getByRole("combobox", { name: "Period" }).selectOption("month");
+  const svg = await preview.evaluate(async (el: HTMLImageElement) =>
+    (await fetch(el.src)).text(),
+  );
+  expect(svg).toContain('class="contribution-line"');
+  expect(svg).toContain("Last 30 days");
+  await page.getByRole("button", { name: "URL", exact: true }).click();
+  const url = new URL(await page.getByLabel("Embed code").inputValue());
+  expect(url.searchParams.get("layout")).toBe("line");
+  expect(url.searchParams.get("period")).toBe("month");
+  expect(requests).toEqual([]);
+});
+
+test("LeetCode statistics show solved counts by difficulty and both graph layouts work", async ({
+  page,
+}) => {
+  const payload = {
+    username: "sample",
+    ranking: 1234,
+    solved: [
+      { difficulty: "All", count: 45 },
+      { difficulty: "Easy", count: 20 },
+      { difficulty: "Medium", count: 20 },
+      { difficulty: "Hard", count: 5 },
+    ],
+    totals: [
+      { difficulty: "All", count: 100 },
+      { difficulty: "Easy", count: 40 },
+      { difficulty: "Medium", count: 40 },
+      { difficulty: "Hard", count: 20 },
+    ],
+    calendar: { "2026-01-01": 2 },
+  };
+  await page.route("**/api/data/leetcode-*/sample", (route) =>
+    route.fulfill({ json: payload }),
+  );
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "LeetCode Stats", exact: true })
+    .click();
+  await page.getByLabel("LeetCode username").fill("sample");
+  await page.getByRole("button", { name: "Load data" }).click();
+  const image = page.getByRole("img", { name: "LeetCode Stats preview" });
+  await expect(image).toBeVisible();
+  const svg = await image.evaluate(async (el: HTMLImageElement) =>
+    (await fetch(el.src)).text(),
+  );
+  for (const value of [
+    "Easy",
+    "Medium",
+    "Hard",
+    "45",
+    "/ 100 solved",
+    "Global ranking",
+  ])
+    expect(svg).toContain(value);
+  await page
+    .getByRole("button", { name: "LeetCode Graph", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Load data" }).click();
+  const graph = page.getByRole("img", { name: "LeetCode Graph preview" });
+  await expect(graph).toBeVisible();
+  const requests: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().startsWith("http")) requests.push(r.url());
+  });
+  await page.getByRole("combobox", { name: "Layout" }).selectOption("line");
+  await page.getByRole("combobox", { name: "Period" }).selectOption("month");
+  await expect
+    .poll(async () =>
+      graph.evaluate(async (el: HTMLImageElement) =>
+        (await fetch(el.src)).text(),
+      ),
+    )
+    .toContain("Last 30 days");
+  expect(requests).toEqual([]);
+});

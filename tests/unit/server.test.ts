@@ -225,12 +225,16 @@ test("GitHub contribution graph loads both years and caches data", async () => {
 test("LeetCode stats and streak parse public data and report missing users", async () => {
   const profile = {
     data: {
+      allQuestionsCount: [{ difficulty: "All", count: 100 }],
       matchedUser: {
         username: "example",
         profile: { ranking: 42 },
         submitStats: { acSubmissionNum: [{ difficulty: "All", count: 5 }] },
-        userCalendar: {
+        currentCalendar: {
           submissionCalendar: JSON.stringify({ "1767225600": 2 }),
+        },
+        previousCalendar: {
+          submissionCalendar: JSON.stringify({ "1735689600": 1 }),
         },
       },
     },
@@ -249,4 +253,28 @@ test("LeetCode stats and streak parse public data and report missing users", asy
   expect(data.calendar["2026-01-01"]).toBe(2);
   expect(data.solved[0].count).toBe(5);
   expect((await api("leetcode-streak/missing")).status).toBe(404);
+});
+
+test("contribution chart sums the selected period and handles empty calendars", async () => {
+  const { contributionChart } =
+    await import("../../src/widgets/contribution-chart");
+  const options = {
+    ...defaults("contribution-graph"),
+    layout: "line",
+    period: "month",
+    "animation-duration": "0",
+  };
+  const now = new Date("2026-01-31T00:00:00Z");
+  const [, svg] = contributionChart(
+    { "2026-01-01": 30, "2026-01-02": 2, "2026-01-31": 3 },
+    options,
+    now,
+  );
+  expect(svg).toContain("5 total");
+  expect(svg).not.toContain("animation:chart-draw");
+  expect(svg).not.toContain("NaN");
+  expect(contributionChart({}, options, now)[1]).toContain("0 total");
+  expect(parse("contribution-graph", { layout: "line" }).values?.layout).toBe(
+    "line",
+  );
 });

@@ -8,6 +8,7 @@ import {
   type Icons,
 } from "./shared";
 import type { Inputs } from "./registry";
+import { contributionChart } from "./contribution-chart";
 import { compute } from "../server/streak";
 import { metrics } from "./metrics";
 import { languages } from "./languages";
@@ -119,6 +120,7 @@ export function skills(icons: Icons, o: Inputs) {
 }
 const renderers: { [K in Id]: (data: Data[K], o: Inputs) => Body } = {
   "contribution-graph": (days, o) => {
+    if (o.layout === "line") return contributionChart(days, o);
     const count = o.period === "month" ? 35 : 371,
       width = +o.width - 50,
       cell = Math.min(
@@ -150,26 +152,55 @@ const renderers: { [K in Id]: (data: Data[K], o: Inputs) => Body } = {
     );
     return [height, svg.replace("Total Contributions", "Total Submissions")];
   },
+  "leetcode-graph": (data, o) => {
+    const [height, body] = renderers["contribution-graph"](data.calendar, o);
+    return [
+      height,
+      body
+        .replaceAll("contributions", "submissions")
+        .replaceAll("var(--widget-success, #3fb950)", "#ffa116"),
+    ];
+  },
   "leetcode-stats": (data, o) => {
-    const values = Object.fromEntries(
+    const solved = Object.fromEntries(
       data.solved.map((x) => [x.difficulty, x.count]),
     );
-    const rows = [
-      ["Solved", values.All ?? 0],
-      ["Easy", values.Easy ?? 0],
-      ["Medium", values.Medium ?? 0],
-      ["Hard", values.Hard ?? 0],
-      ["Ranking", data.ranking],
+    const totals = Object.fromEntries(
+      data.totals.map((x) => [x.difficulty, x.count]),
+    );
+    const total = totals.All || 0;
+    const entries = [
+      { name: "Easy", color: "#00b8a3" },
+      { name: "Medium", color: "#ffc01e" },
+      { name: "Hard", color: "#ff375f" },
     ];
-    const body = rows
+    const circumference = 2 * Math.PI * 52;
+    let offset = 0;
+    const rings = entries
+      .map(({ name, color }) => {
+        const portion = total
+          ? Math.max(0, Math.min(1, (solved[name] || 0) / total))
+          : 0;
+        const length = portion * circumference;
+        const circle = `<circle cx="70" cy="70" r="52" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${length} ${circumference}" stroke-dashoffset="${-offset}" transform="rotate(-90 70 70)" />`;
+        offset += length;
+        return circle;
+      })
+      .join("");
+    const cards = entries
       .map(
-        ([name, value]) =>
-          `<div class="leet-row"><span>${name}</span><strong>${Number(value).toLocaleString("en-US")}</strong></div>`,
+        ({ name, color }) =>
+          `<div class="leet-level"><span style="color:${color}">${name}</span><span><strong>${(solved[name] || 0).toLocaleString("en-US")}</strong><small> / ${(totals[name] || 0).toLocaleString("en-US")}</small></span></div>`,
       )
       .join("");
+    const duration = +o["animation-duration"];
     return [
-      Math.ceil(32 + rows.length * 38 + (o["header-text"] ? 50 : 0)),
-      `<style>.leet-row{display:flex;justify-content:space-between;gap:16px;padding:9px 12px;border-bottom:1px solid var(--widget-border,#30363d);color:var(--widget-secondary,#a1a1a1)}.leet-row strong{color:var(--widget-text,#e6edf3)}</style><div style="animation:leet-appear ${+o["animation-duration"]}s ease both">${body}</div><style>@keyframes leet-appear{from{opacity:0}to{opacity:1}}</style>`,
+      210 + (o["header-text"] ? 50 : 0),
+      `<style>
+.leet-card{display:flex;align-items:center;justify-content:space-evenly;gap:12px;padding:12px;border:1px solid var(--widget-border,#30363d);border-radius:12px;background:var(--widget-surface,#161b22);${duration > 0 ? `animation:leet-appear ${duration}s ease both;` : ""}}
+.leet-ring{position:relative;width:140px;height:140px;flex:none}.leet-ring svg{width:140px;height:140px}.leet-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--widget-text,#e6edf3)}.leet-center strong{font-size:26px}.leet-center small,.leet-level small,.leet-rank{color:var(--widget-secondary,#a1a1a1);font-size:11px}.leet-levels{display:flex;flex-direction:column;gap:6px;flex:1;max-width:180px}.leet-level{display:flex;justify-content:space-between;gap:5px;padding:8px 10px;border-radius:7px;background:var(--widget-background,#0d1117);font-size:13px}.leet-level strong{color:var(--widget-text,#e6edf3)}.leet-rank{text-align:center;padding-top:8px}@keyframes leet-appear{from{opacity:0}to{opacity:1}}
+</style>
+<div class="leet-card"><div class="leet-ring"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140"><circle cx="70" cy="70" r="52" fill="none" stroke="var(--widget-border,#30363d)" stroke-width="9"/>${rings}</svg><div class="leet-center"><strong>${(solved.All || 0).toLocaleString("en-US")}</strong><small>/ ${total.toLocaleString("en-US")} solved</small></div></div><div class="leet-levels">${cards}</div></div><div class="leet-rank">Global ranking · ${data.ranking.toLocaleString("en-US")}</div>`,
     ];
   },
   "repo-info": (r, o) => repository([r], o),

@@ -28,6 +28,7 @@ import type { Id, Data, Icons } from "../widgets/shared";
 
 const symbols: Record<Id, typeof BarChart3> = {
   "contribution-graph": Activity,
+  "leetcode-graph": Activity,
   "leetcode-stats": CodeXml,
   "leetcode-streak": Flame,
   "user-stats": BarChart3,

@@ -177,11 +177,11 @@ Choose `layout=inline` (default), `bars`, `compact`, `pie` or `donut`. Set `coun
 
 ### Contribution Graph
 
-Use `/api/contribution-graph/{username}` to display the GitHub contribution calendar. Set `period=month` or `period=year` (default). The builder loads the calendar once and switches periods locally.
+Use `/api/contribution-graph/{username}` to display the GitHub contribution calendar. Set `period=month` or `period=year` (default). Set `layout=calendar` (default) or `layout=line` to switch between the contribution calendar and a daily line chart. The builder loads the calendar once and switches periods and layouts locally.
 
 ### LeetCode
 
-Use `/api/leetcode-stats/{username}` for solved problem counts and ranking, or `/api/leetcode-streak/{username}` for daily submission streaks. These widgets use LeetCode's public GraphQL endpoint and do not require a GitHub token. The upstream API is undocumented and may change.
+Use `/api/leetcode-stats/{username}` for solved problem counts and ranking, `/api/leetcode-streak/{username}` for daily submission streaks, or `/api/leetcode-graph/{username}` for the submission calendar and line chart. The graph supports `layout=calendar|line` and `period=month|year`. The calendar covers the current and previous calendar years. These widgets use LeetCode's public GraphQL endpoint and do not require a GitHub token. The upstream API is undocumented and may change.
 
 ### Appearance
 

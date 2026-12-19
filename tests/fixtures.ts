@@ -10,16 +10,25 @@ const repo = {
 };
 export const fixture: Data = {
   "contribution-graph": { "2026-01-01": 2 },
+  "leetcode-graph": {
+    username: "a",
+    ranking: 42,
+    solved: [{ difficulty: "All", count: 4 }],
+    totals: [{ difficulty: "All", count: 100 }],
+    calendar: { "2026-01-01": 2 },
+  },
   "leetcode-stats": {
     username: "a",
     ranking: 42,
     solved: [{ difficulty: "All", count: 4 }],
+    totals: [{ difficulty: "All", count: 100 }],
     calendar: { "2026-01-01": 2 },
   },
   "leetcode-streak": {
     username: "a",
     ranking: 42,
     solved: [{ difficulty: "All", count: 4 }],
+    totals: [{ difficulty: "All", count: 100 }],
     calendar: { "2026-01-01": 2 },
   },
   "user-stats": {

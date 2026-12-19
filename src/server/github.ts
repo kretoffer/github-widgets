@@ -242,17 +242,20 @@ async function contributions(user: string) {
 }
 type LeetResponse = {
   data?: {
+    allQuestionsCount: { difficulty: string; count: number }[];
     matchedUser?: {
       username: string;
       profile: { ranking: number };
       submitStats: { acSubmissionNum: { difficulty: string; count: number }[] };
-      userCalendar: { submissionCalendar: string };
+      currentCalendar: { submissionCalendar: string };
+      previousCalendar: { submissionCalendar: string };
     };
   };
   errors?: unknown[];
 };
 async function leetcode(user: string) {
-  const query = `query($username:String!){matchedUser(username:$username){username profile{ranking} submitStats{acSubmissionNum{difficulty count}} userCalendar{submissionCalendar}}}`;
+  const query = `query($username:String!, $current:Int!, $previous:Int!){allQuestionsCount{difficulty count} matchedUser(username:$username){username profile{ranking} submitStats{acSubmissionNum{difficulty count}} currentCalendar:userCalendar(year:$current){submissionCalendar} previousCalendar:userCalendar(year:$previous){submissionCalendar}}}`;
+  const year = new Date().getUTCFullYear();
   const response = await fetch("https://leetcode.com/graphql/", {
     method: "POST",
     headers: {
@@ -260,7 +263,10 @@ async function leetcode(user: string) {
       Accept: "application/json",
       "User-Agent": "github-widgets",
     },
-    body: JSON.stringify({ query, variables: { username: user } }),
+    body: JSON.stringify({
+      query,
+      variables: { username: user, current: year, previous: year - 1 },
+    }),
     cache: "no-store",
     signal: AbortSignal.timeout(15000),
   });
@@ -272,17 +278,21 @@ async function leetcode(user: string) {
     throw new ApiError(502, "Unable to load LeetCode data.");
   const profile = result.data?.matchedUser;
   if (!profile) throw new ApiError(404, "LeetCode user not found.");
-  const raw = JSON.parse(profile.userCalendar.submissionCalendar) as Record<
-    string,
-    number
-  >;
   const calendar: Record<string, number> = {};
-  for (const [stamp, count] of Object.entries(raw))
-    calendar[new Date(Number(stamp) * 1000).toISOString().slice(0, 10)] = count;
+  for (const source of [profile.previousCalendar, profile.currentCalendar]) {
+    const entries = JSON.parse(source.submissionCalendar) as Record<
+      string,
+      number
+    >;
+    for (const [stamp, count] of Object.entries(entries))
+      calendar[new Date(Number(stamp) * 1000).toISOString().slice(0, 10)] =
+        count;
+  }
   return {
     username: profile.username,
     ranking: profile.profile.ranking,
     solved: profile.submitStats.acSubmissionNum,
+    totals: result.data!.allQuestionsCount,
     calendar,
   };
 }
@@ -292,6 +302,7 @@ const loaders: { [K in Id]: (user: string, name: string) => Promise<Data[K]> } =
     "contribution-graph": contributions,
     "leetcode-stats": leetcode,
     "leetcode-streak": leetcode,
+    "leetcode-graph": leetcode,
     "most-used-languages": languages,
     "contribution-streak": streak,
     "repo-info": async (user, name) =>
