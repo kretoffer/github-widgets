@@ -36,7 +36,7 @@ export default function languages_compact({
 	.compact-dot {
 		width: 12px;
 		height: 12px;
-		border-radius: 4px;
+		border-radius: 50%;
 		flex-shrink: 0;
 		border: 2px solid ${colors.border};
 	}

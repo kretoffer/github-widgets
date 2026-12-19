@@ -39,6 +39,7 @@ function repository(data: Repo[], o: Inputs, multiple = false): Body {
     license: o["show-license"] === "true" ? repo.license : null,
   }));
   const opts = {
+    animation_duration: +o["animation-duration"],
     header_text: o["header-text"],
     description_lines: +o.lines,
     show_stars: o["show-stars"] === "true",
@@ -51,18 +52,25 @@ function repository(data: Repo[], o: Inputs, multiple = false): Body {
       +o.lines,
       lines(repo.description, Math.floor((+o.width - 60) / 8)),
     );
+  const cardHeight = (repo: Repo) => {
+    const metrics =
+      Number(opts.show_stars) +
+      Number(opts.show_forks) +
+      Number(!!repo.language) +
+      Number(!!repo.license);
+    const rows = metrics ? (+o.width < 400 && metrics > 2 ? 2 : 1) : 0;
+    return (
+      32 +
+      24 +
+      (description(repo) ? description(repo) + 10 : 0) +
+      (rows ? 10 + rows * 24 : 0) +
+      12
+    );
+  };
   if (!multiple)
-    return [
-      Math.floor((86 + header + description(repos[0])) * 1.15),
-      info({ ...opts, ...repos[0] }),
-    ];
+    return [header + cardHeight(repos[0]) + 24, info({ ...opts, ...repos[0] })];
   return [
-    header +
-      10 +
-      repos.reduce(
-        (sum, r) => sum + 97 + (description(r) ? description(r) + 6 : 0),
-        0,
-      ),
+    header + 20 + repos.reduce((sum, repo) => sum + cardHeight(repo), 0),
     starred({ ...opts, repos }),
   ];
 }
@@ -156,10 +164,25 @@ const renderers: { [K in Id]: (data: Data[K], o: Inputs) => Body } = {
     const height = issues.reduce(
       (h, i) =>
         h +
-        Math.max(26, 22 * lines(i.title, Math.floor((+o.width - 140) / 8))) +
-        (i.labels.length ? 24 : 0) +
-        20,
-      54,
+        22 * lines(i.title, Math.max(10, Math.floor((+o.width - 90) / 8))) +
+        22 +
+        (i.labels.length
+          ? 10 +
+            28 *
+              Math.max(
+                1,
+                Math.ceil(
+                  i.labels.reduce(
+                    (sum, label) =>
+                      sum + Math.min(+o.width - 60, label.name.length * 7 + 24),
+                    0,
+                  ) /
+                    (+o.width - 60),
+                ),
+              )
+          : 0) +
+        40,
+      o["header-text"] ? 64 : 14,
     );
     return [
       Math.floor(height * 1.15),

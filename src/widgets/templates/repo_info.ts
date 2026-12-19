@@ -1,6 +1,7 @@
 import { escapeXml, colors, fonts, textColor } from "../shared";
 export default function repo_info({
   description,
+  animation_duration,
   description_lines,
   forks,
   full_name,
@@ -12,6 +13,7 @@ export default function repo_info({
   stars,
 }: {
   description: string | null;
+  animation_duration: number;
   description_lines: number;
   forks: number;
   full_name: string;
@@ -26,17 +28,16 @@ export default function repo_info({
 	.repo-card {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
-		padding: 20px 12px 4px 12px;
-		${
-      header_text
-        ? `
-		border: 2.5px solid ${colors.border};
-		border-radius: 14px;
-		`
-        : ""
-    }
+		gap: 10px;
+		padding: 16px;
+		border: 1px solid ${colors.border};
+		border-radius: 12px;
+		background: ${colors.surface};
+		margin: 0 0 10px;
+		${animation_duration > 0 ? `animation: repo-appear ${animation_duration}s ease both;` : ""}
 	}
+
+	@keyframes repo-appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
 	.repo-name {
 		font-size: ${fonts.big}px;
@@ -50,7 +51,7 @@ export default function repo_info({
 
 	.repo-description {
 		font-size: ${fonts.medium}px;
-		color: ${colors.text};
+		color: ${colors.secondary};
 		line-height: 1.4;
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
@@ -61,8 +62,8 @@ export default function repo_info({
 	.repo-metrics {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 18px;
+		flex-wrap: wrap;
+		gap: 8px 16px;
 		font-size: ${fonts.medium}px;
 		font-weight: 600;
 		color: ${colors.text};
@@ -143,7 +144,7 @@ export default function repo_info({
       language
         ? `
 		<span class="metric">
-			<span style="display: inline-block; width: 16px; height: 16px; border-radius: 4px; background-color: ${textColor(language)}; flex-shrink: 0; border: 2px solid ${colors.border};"></span>
+			<span style="display: inline-block; width: 16px; height: 16px; border-radius: 50%; background-color: ${textColor(language)}; flex-shrink: 0; border: 2px solid ${colors.border};"></span>
 			${escapeXml(language)}
 		</span>
 		`

@@ -262,3 +262,39 @@ test("header uses the project logo in both themes", async ({ page }) => {
       .screenshot({ path: "test-results/header-" + colorScheme + ".png" });
   }
 });
+
+test("repository cards fit content with and without descriptions", async ({
+  page,
+}) => {
+  await page.route("**/api/data/**", (route) =>
+    route.fulfill({ json: { ...fixture["repo-info"], description: null } }),
+  );
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Repository Info", exact: true })
+    .click();
+  await page.getByLabel("GitHub username").fill("a");
+  await page.getByLabel("Repository", { exact: true }).fill("b");
+  await page.getByRole("button", { name: "Load data" }).click();
+  const preview = page.getByRole("img", { name: "Repository Info preview" });
+  await expect(preview).toBeVisible();
+  const geometry = await preview.evaluate(async (el: HTMLImageElement) => {
+    const svg = await (await fetch(el.src)).text();
+    const frame = document.createElement("iframe");
+    document.body.append(frame);
+    const doc = frame.contentDocument!;
+    doc.body.innerHTML = svg;
+    const widget = doc.querySelector(".widget")!.getBoundingClientRect();
+    const viewport = doc.querySelector("svg")!.getBoundingClientRect();
+    const description = doc.querySelector(".repo-description");
+    frame.remove();
+    return {
+      widget: widget.height,
+      viewport: viewport.height,
+      description: !!description,
+    };
+  });
+  expect(geometry.description).toBe(false);
+  expect(geometry.widget).toBeLessThanOrEqual(geometry.viewport);
+  expect(geometry.viewport - geometry.widget).toBeLessThan(50);
+});

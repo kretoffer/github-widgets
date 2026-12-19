@@ -30,6 +30,7 @@ const repoFields = {
   "show-language": flag("Language"),
   "show-stars": flag("Stars"),
   "show-forks": flag("Forks"),
+  ...animation(0.5, 10),
 };
 function widget(
   name: string,
@@ -51,10 +52,10 @@ function widget(
 export const widgets = {
   "user-stats": widget("User Stats", "", {
     ...columns(1),
-    ...animation(0.7),
+    ...animation(0.5),
     ...Object.fromEntries(metrics.map((m) => ["show-" + m.key, flag(m.label)])),
   }),
-  "contribution-streak": widget("Contribution Streak", "", animation(0.6, 10)),
+  "contribution-streak": widget("Contribution Streak", "", animation(0.5, 10)),
   "most-used-languages": widget("Most Used Languages", "Most used languages", {
     layout: {
       label: "Layout",
@@ -63,7 +64,7 @@ export const widgets = {
     },
     count: number("Languages", 5, 1, 15),
     ...columns(2),
-    ...animation(0.7, 10),
+    ...animation(0.5, 10),
     "exclude-forks": flag("Exclude forks"),
     "show-percent": flag("Show percentages"),
     "center-percent": flag("Center percentage", false),
@@ -79,7 +80,7 @@ export const widgets = {
       "icon-color": { label: "Icon color", value: "" },
       "show-titles": flag("Show titles"),
       "use-original-colors": flag("Original colors"),
-      ...animation(0.6, 10),
+      ...animation(0.5, 10),
     },
     "local",
   ),
@@ -93,10 +94,10 @@ export const widgets = {
     "Issues Roadmap",
     "Roadmap",
     {
-      count: number("Issues", 20, 1, 100),
+      count: number("Issues", 10, 1, 100),
       labels: flag("Labels"),
-      closed: flag("Include closed"),
-      ...animation(0.7),
+      closed: flag("Include closed", false),
+      ...animation(0.5),
     },
     "repo",
   ),

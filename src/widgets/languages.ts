@@ -71,7 +71,7 @@ export function languages(data: LanguageBytes[], o: Inputs) {
   switch (o.layout) {
     case "bars":
       return [
-        height(Math.max(0, count * 38 - 10)),
+        height(Math.max(0, count * 42 - 14) + 24),
         bars({ ...opts, languages: items }),
       ] as const;
     case "compact":
@@ -81,7 +81,7 @@ export function languages(data: LanguageBytes[], o: Inputs) {
       ] as const;
     case "inline":
       return [
-        height(10 + lines * 28),
+        height(34 + lines * 28),
         inline({ ...opts, chips: items, segments: items }),
       ] as const;
     default:

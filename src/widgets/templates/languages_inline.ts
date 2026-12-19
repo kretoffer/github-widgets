@@ -15,15 +15,18 @@ export default function languages_inline({
 	.inline-block {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
-		padding-top: 8px;
+		gap: 14px;
+		padding: 14px;
+		background: ${colors.surface};
+		border: 1px solid ${colors.border};
+		border-radius: 12px;
 	}
 
 	.lang-bar {
 		display: flex;
 		width: 100%;
-		height: 10px;
-		border-radius: 5px;
+		height: 12px;
+		border-radius: 8px;
 		overflow: hidden;
 		border: 1px solid ${colors.border};
 	}
@@ -53,9 +56,8 @@ export default function languages_inline({
 	.chip-dot {
 		width: 12px;
 		height: 12px;
-		border-radius: 4px;
+		border-radius: 50%;
 		flex-shrink: 0;
-		border: 2px solid ${colors.border};
 	}
 
 	.chip-name {

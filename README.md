@@ -46,13 +46,13 @@ A roadmap card generated from repository issues, with status badges (open/closed
 
 | Parameter       | Default   | Description                          |
 |-----------------|-----------|--------------------------------------|
-| `count`         | `20`      | Number of issues to show             |
+| `count`         | `10`      | Number of issues to show             |
 | `header-text`   | `Roadmap` | Card heading text                    |
 | `width`         | `500`     | Card width in px, `300` – `1600`     |
 | `theme`         | `default` | Predefined widget theme              |
 | `labels`        | `true`    | Show labels on issue card            |
 | `closed`        | `false`   | Show closed issues                   |
-| `animation-duration` | `0.7` | Time in seconds (s) for **one** issue to appear, not the whole animation. Issues appear one by one; total animation time = `animation-duration × number of issues`. `0` — no animation |
+| `animation-duration` | `0.5` | Time in seconds (s) for **one** issue to appear, not the whole animation. Issues appear one by one; total animation time = `animation-duration × number of issues`. `0` — no animation |
 
 ![Issues Roadmap](https://github-widgets.kretoffer.com/api/issues-list/kretoffer/github-widgets?count=2&header-text=My%20Roadmap&width=500&theme=default&closed=true)
 
@@ -77,7 +77,7 @@ A stats card for any GitHub user: stars, commits, PRs, issues, followers and mor
 | `columns`      | `1`    | Number of columns, `1` – `4`; auto picks `ceil(sqrt(count))` |
 | `width`        | `500`   | Card width in px, `300` – `1600`                 |
 | `theme`        | `default` | Predefined widget theme                        |
-| `animation-duration` | `0.7` | Time in seconds (s) for one metric to appear. `0` — no animation |
+| `animation-duration` | `0.5` | Time in seconds (s) for one metric to appear. `0` — no animation |
 
 Each metric can be toggled with a `show-{key}` parameter, `true` by default:
 
@@ -117,7 +117,7 @@ A GitHub contribution streak card showing total contributions, current streak wi
 | Parameter         | Default | Description                                         |
 |-------------------|---------|-----------------------------------------------------|
 | `header-text`     | —       | Card heading text                                   |
-| `animation-duration` | `0.6`  | Time in seconds (s) for one element to appear. `0` — no animation |
+| `animation-duration` | `0.5`  | Time in seconds (s) for one element to appear. `0` — no animation |
 | `width`           | `500`   | Card width in px, `300` – `1600`                    |
 | `theme`           | `default` | Predefined widget theme                           |
 
@@ -153,7 +153,7 @@ The `skills` parameter is a `|`-separated list of items. A token wrapped in `--`
 | `gap`           | `16`    | Gap between tiles in px, `0` – `64`              |
 | `width`         | `500`   | Card width in px, `300` – `1600`                 |
 | `theme`         | `default` | Predefined widget theme                        |
-| `animation-duration` | `0.6` | Time in seconds (s) for one element to appear. `0` — no animation |
+| `animation-duration` | `0.5` | Time in seconds (s) for one element to appear. `0` — no animation |
 
 ### Repository cards
 
@@ -165,7 +165,7 @@ The `skills` parameter is a `|`-separated list of items. A token wrapped in `--`
 
 Now Working On defaults to the heading `Now working on`. Set `header-text=` to hide it.
 
-Use `lines` (default 2), `show-license`, `show-language`, `show-stars` and `show-forks` (all enabled by default). Most Starred accepts `count` (default 3, up to 100 in the builder). All cards support `header-text`, `theme=default` and `width` (300–1600, default 500).
+Use `lines` (default 2), `show-license`, `show-language`, `show-stars` and `show-forks` (all enabled by default). Most Starred accepts `count` (default 3, up to 100 in the builder). All cards support `animation-duration` (default 0.5 seconds), `header-text`, `theme=default` and `width` (300–1600, default 500).
 
 ### Most Used Languages
 
@@ -173,7 +173,7 @@ Use `lines` (default 2), `show-license`, `show-language`, `show-stars` and `show
 ![Languages](https://github-widgets.kretoffer.com/api/most-used-languages/kretoffer?layout=donut&center-percent=true)
 ```
 
-Choose `layout=inline` (default), `bars`, `compact`, `pie` or `donut`. Set `count` from 1 to 15 (default 5), `columns` from 1 to 4 for compact mode (default 2), and `animation-duration` from 0 to 10 seconds (default 0.7). Defaults include `show-percent=true`, `exclude-forks=true` and `center-percent=false`. The common heading, theme and width settings also apply.
+Choose `layout=inline` (default), `bars`, `compact`, `pie` or `donut`. Set `count` from 1 to 15 (default 5), `columns` from 1 to 4 for compact mode (default 2), and `animation-duration` from 0 to 10 seconds (default 0.5). Defaults include `show-percent=true`, `exclude-forks=true` and `center-percent=false`. The common heading, theme and width settings also apply.
 
 ## Builder and data API
 

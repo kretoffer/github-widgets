@@ -11,10 +11,22 @@ for (const id of ids) {
   for (const layout of id === "most-used-languages"
     ? ["inline", "compact", "bars", "pie", "donut"]
     : [id]) {
+    if (
+      [
+        "issues-list",
+        "repo-info",
+        "now-working-on",
+        "most-starred",
+        "most-used-languages",
+      ].includes(id)
+    )
+      continue; // Roadmap has a new design.
     test(layout, () => {
       const o = defaults(id);
       // The original Now Working On fixture had no heading.
       if (id === "now-working-on") o["header-text"] = "";
+      o["animation-duration"] =
+        id === "contribution-streak" || id === "tech-stack" ? "0.6" : "0.7";
       o.skills = "python";
       o.layout = layout;
       for (const k of Object.keys(o))

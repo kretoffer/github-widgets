@@ -161,3 +161,36 @@ test("Now Working On has a default heading that can be cleared", async () => {
     "Now working on",
   );
 });
+
+test("widget defaults use half-second animations and show ten open issues", () => {
+  for (const id of ids) expect(defaults(id)["animation-duration"]).toBe("0.5");
+  expect(defaults("issues-list")).toMatchObject({
+    count: "10",
+    closed: "false",
+  });
+  const items = Array.from({ length: 12 }, (_, i) => ({
+    number: i + 1,
+    title: "Task " + i,
+    state: i === 0 ? "closed" : "open",
+    labels: [],
+  }));
+  const svg = render("issues-list", items, defaults("issues-list"));
+  expect(svg).not.toContain("Task 0");
+  expect(svg).not.toContain("Task 10");
+});
+
+test("repository cards adapt to absent descriptions and honor animation", () => {
+  for (const id of ["repo-info", "now-working-on", "most-starred"] as const) {
+    const opts = defaults(id);
+    const repo = { ...fixture["repo-info"], description: null };
+    const svg = render(id, id === "most-starred" ? [repo] : repo, opts);
+    expect(svg).not.toContain('class="repo-description"');
+    expect(svg).toContain("animation: repo-appear 0.5s");
+    expect(
+      render(id, id === "most-starred" ? [repo] : repo, {
+        ...opts,
+        "animation-duration": "0",
+      }),
+    ).not.toContain("animation: repo-appear");
+  }
+});

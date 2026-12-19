@@ -13,8 +13,11 @@ export default function languages({
 	.lang-list {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
-		padding-top: 8px;
+		gap: 14px;
+		padding: 14px;
+		background: ${colors.surface};
+		border: 1px solid ${colors.border};
+		border-radius: 12px;
 	}
 
 	.lang-row {
@@ -27,9 +30,8 @@ export default function languages({
 	.lang-dot {
 		width: 12px;
 		height: 12px;
-		border-radius: 4px;
+		border-radius: 50%;
 		flex-shrink: 0;
-		border: 2px solid ${colors.border};
 	}
 
 	.lang-name {
@@ -93,7 +95,7 @@ ${
 		<span class="lang-dot" style="background-color: ${escapeXml(lang.color)};"></span>
 		<span class="lang-name">${escapeXml(lang.name)}</span>
 		<div class="lang-bar">
-			<div class="lang-bar-fill" style="width: ${escapeXml(lang.share)}%;"></div>
+			<div class="lang-bar-fill" style="width: ${escapeXml(lang.share)}%; background-color: ${escapeXml(lang.color)};"></div>
 		</div>
 		${
       show_percent
