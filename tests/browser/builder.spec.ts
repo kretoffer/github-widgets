@@ -10,7 +10,7 @@ for (const id of ids)
       await page.route("**/api/data/**", (route) =>
         route.fulfill({ json: fixture[id] }),
       );
-    await page.goto("/");
+    await page.goto("/builder");
     await page.getByRole("button", { name, exact: true }).click();
     if (source === "local") {
       await page
@@ -75,7 +75,7 @@ test("mobile layout and retry", async ({ page }) => {
   await page.route("**/api/data/**", (route) =>
     route.fulfill({ status: 404, json: { detail: "User not found" } }),
   );
-  await page.goto("/");
+  await page.goto("/builder");
   await page.getByLabel("GitHub username").fill("missing");
   await page.getByRole("button", { name: "Load data" }).click();
   await expect(page.getByText("User not found")).toBeVisible();
@@ -96,7 +96,7 @@ test("drag icons and sections, edit headings and preserve the embed", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1300, height: 1050 });
-  await page.goto("/");
+  await page.goto("/builder");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   await button("Tech Stack").click();
@@ -144,7 +144,7 @@ test("mobile Tech Stack imports existing skills and searches locally", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto("/");
+  await page.goto("/builder");
   await page.getByRole("button", { name: "Tech Stack" }).click();
   await page.getByText("Advanced · Edit skills string").click();
   const skills = page.getByRole("textbox", { name: "Skills", exact: true });
@@ -169,7 +169,7 @@ test("studio follows browser colors on load and while editing", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
+  await page.goto("/builder");
   const studio = page.locator(".studio");
   const dark = "rgb(16, 18, 25)",
     light = "rgb(247, 248, 251)";
@@ -191,7 +191,7 @@ test("studio follows browser colors on load and while editing", async ({
 test("stack section titles are smaller centered headings and never blank", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/builder");
   await page.getByRole("button", { name: "Tech Stack" }).click();
   await page.getByRole("button", { name: "Add Python", exact: true }).click();
   await page.getByRole("button", { name: "Add section" }).click();
@@ -246,7 +246,7 @@ test("header uses the project logo in both themes", async ({ page }) => {
   const asset = page.waitForResponse((r) =>
     r.url().endsWith("/static/github-widgets-by-kretoffer.svg"),
   );
-  await page.goto("/");
+  await page.goto("/builder");
   expect((await asset).ok()).toBe(true);
   const logo = page.locator(".brand-logo");
   await expect(logo).toHaveCSS(
@@ -275,7 +275,7 @@ test("repository cards fit content with and without descriptions", async ({
   await page.route("**/api/data/**", (route) =>
     route.fulfill({ json: { ...fixture["repo-info"], description: null } }),
   );
-  await page.goto("/");
+  await page.goto("/builder");
   await page
     .getByRole("button", { name: "Repository Info", exact: true })
     .click();
@@ -309,7 +309,7 @@ test("widget follows viewer theme and footer links to GitHub", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
+  await page.goto("/builder");
   await expect(
     page.getByRole("link", { name: "GitHub Widgets on GitHub" }),
   ).toHaveAttribute("href", "https://github.com/kretoffer/github-widgets");
@@ -353,7 +353,7 @@ test("contribution graph switches layout and period without requests", async ({
   await page.route("**/api/data/contribution-graph/**", (route) =>
     route.fulfill({ json: { "2026-01-01": 4 } }),
   );
-  await page.goto("/");
+  await page.goto("/builder");
   await page
     .getByRole("button", { name: "Contribution Graph", exact: true })
     .click();
@@ -402,7 +402,7 @@ test("LeetCode statistics show solved counts by difficulty and both graph layout
   await page.route("**/api/data/leetcode-*/sample", (route) =>
     route.fulfill({ json: payload }),
   );
-  await page.goto("/");
+  await page.goto("/builder");
   await page
     .getByRole("button", { name: "LeetCode Stats", exact: true })
     .click();
@@ -442,4 +442,84 @@ test("LeetCode statistics show solved counts by difficulty and both graph layout
     )
     .toContain("Last 30 days");
   expect(requests).toEqual([]);
+});
+
+test("gallery lists every widget and opens the selected editor", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/api/")) requests.push(request.url());
+  });
+  await page.goto("/");
+  await page.screenshot({
+    path: "test-results/gallery-mobile.png",
+    fullPage: true,
+  });
+  for (const id of ids) {
+    await expect(
+      page.getByRole("link", { name: new RegExp(widgets[id].name) }),
+    ).toHaveAttribute("href", `/builder?widget=${id}`);
+  }
+  expect(requests).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    375,
+  );
+  await page.getByRole("link", { name: /LeetCode Stats/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "LeetCode Stats" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("LeetCode username")).toBeVisible();
+  await page
+    .getByRole("link", { name: /GitHub Widgets/ })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Explore widgets" }),
+  ).toBeVisible();
+});
+
+test("LeetCode stats ring stays inside its card at supported widths", async ({
+  page,
+}) => {
+  await page.route("**/api/data/leetcode-stats/**", (route) =>
+    route.fulfill({ json: fixture["leetcode-stats"] }),
+  );
+  await page.goto("/builder?widget=leetcode-stats");
+  await page.getByLabel("LeetCode username").fill("sample");
+  await page.getByRole("button", { name: "Load data" }).click();
+  const preview = page.getByRole("img", { name: "LeetCode Stats preview" });
+  await expect(preview).toBeVisible();
+  for (const width of [300, 500]) {
+    await page
+      .getByRole("spinbutton", { name: "Width (px)" })
+      .fill(String(width));
+    await expect
+      .poll(() => preview.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBe(width);
+    const fits = await preview.evaluate(async (img: HTMLImageElement) => {
+      const svg = await (await fetch(img.src)).text();
+      const frame = document.createElement("iframe");
+      document.body.append(frame);
+      frame.contentDocument!.body.innerHTML = svg;
+      const doc = frame.contentDocument!;
+      const card = doc.querySelector(".leet-card")!.getBoundingClientRect();
+      const ring = doc.querySelector(".leet-ring")!.getBoundingClientRect();
+      const levels = doc.querySelector(".leet-levels")!.getBoundingClientRect();
+      const rank = doc.querySelector(".leet-rank")!.getBoundingClientRect();
+      const viewport = doc.querySelector("svg")!.getBoundingClientRect();
+      const result =
+        ring.left >= card.left &&
+        ring.right <= levels.left &&
+        ring.top >= card.top &&
+        ring.bottom <= card.bottom &&
+        levels.right <= card.right &&
+        rank.top >= card.bottom &&
+        rank.bottom <= viewport.bottom;
+      frame.remove();
+      return result;
+    });
+    expect(fits).toBe(true);
+  }
 });

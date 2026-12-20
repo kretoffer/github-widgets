@@ -174,19 +174,15 @@ const renderers: { [K in Id]: (data: Data[K], o: Inputs) => Body } = {
       { name: "Medium", color: "#ffc01e" },
       { name: "Hard", color: "#ff375f" },
     ];
-    const circumference = 2 * Math.PI * 52;
     let offset = 0;
-    const rings = entries
+    const stops = entries
       .map(({ name, color }) => {
-        const portion = total
-          ? Math.max(0, Math.min(1, (solved[name] || 0) / total))
-          : 0;
-        const length = portion * circumference;
-        const circle = `<circle cx="70" cy="70" r="52" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${length} ${circumference}" stroke-dashoffset="${-offset}" transform="rotate(-90 70 70)" />`;
-        offset += length;
-        return circle;
+        const start = offset;
+        const portion = total ? Math.max(0, (solved[name] || 0) / total) : 0;
+        offset = Math.min(1, offset + portion);
+        return `${color} ${start * 100}% ${offset * 100}%`;
       })
-      .join("");
+      .join(",");
     const cards = entries
       .map(
         ({ name, color }) =>
@@ -198,9 +194,9 @@ const renderers: { [K in Id]: (data: Data[K], o: Inputs) => Body } = {
       210 + (o["header-text"] ? 50 : 0),
       `<style>
 .leet-card{display:flex;align-items:center;justify-content:space-evenly;gap:12px;padding:12px;border:1px solid var(--widget-border,#30363d);border-radius:12px;background:var(--widget-surface,#161b22);${duration > 0 ? `animation:leet-appear ${duration}s ease both;` : ""}}
-.leet-ring{position:relative;width:140px;height:140px;flex:none}.leet-ring svg{width:140px;height:140px}.leet-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--widget-text,#e6edf3)}.leet-center strong{font-size:26px}.leet-center small,.leet-level small,.leet-rank{color:var(--widget-secondary,#a1a1a1);font-size:11px}.leet-levels{display:flex;flex-direction:column;gap:6px;flex:1;max-width:180px}.leet-level{display:flex;justify-content:space-between;gap:5px;padding:8px 10px;border-radius:7px;background:var(--widget-background,#0d1117);font-size:13px}.leet-level strong{color:var(--widget-text,#e6edf3)}.leet-rank{text-align:center;padding-top:8px}@keyframes leet-appear{from{opacity:0}to{opacity:1}}
+.leet-ring{position:relative;width:${+o.width < 400 ? 110 : 140}px;height:${+o.width < 400 ? 110 : 140}px;flex:none}.leet-ring::before{content:"";position:absolute;inset:10%;border-radius:50%;background:conic-gradient(${stops},var(--widget-border,#30363d) ${offset * 100}% 100%)}.leet-ring::after{content:"";position:absolute;inset:calc(10% + 9px);border-radius:50%;background:var(--widget-surface,#161b22)}.leet-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--widget-text,#e6edf3);z-index:1}.leet-center strong{font-size:26px}.leet-center small,.leet-level small,.leet-rank{color:var(--widget-secondary,#a1a1a1);font-size:11px}.leet-levels{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0;max-width:180px}.leet-level{display:flex;justify-content:space-between;gap:5px;padding:8px 10px;border-radius:7px;background:var(--widget-background,#0d1117);font-size:13px}.leet-level strong{color:var(--widget-text,#e6edf3)}.leet-rank{text-align:center;padding-top:8px}@keyframes leet-appear{from{opacity:0}to{opacity:1}}
 </style>
-<div class="leet-card"><div class="leet-ring"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140"><circle cx="70" cy="70" r="52" fill="none" stroke="var(--widget-border,#30363d)" stroke-width="9"/>${rings}</svg><div class="leet-center"><strong>${(solved.All || 0).toLocaleString("en-US")}</strong><small>/ ${total.toLocaleString("en-US")} solved</small></div></div><div class="leet-levels">${cards}</div></div><div class="leet-rank">Global ranking · ${data.ranking.toLocaleString("en-US")}</div>`,
+<div class="leet-card"><div class="leet-ring"><div class="leet-center"><strong>${(solved.All || 0).toLocaleString("en-US")}</strong><small>/ ${total.toLocaleString("en-US")} solved</small></div></div><div class="leet-levels">${cards}</div></div><div class="leet-rank">Global ranking · ${data.ranking.toLocaleString("en-US")}</div>`,
     ];
   },
   "repo-info": (r, o) => repository([r], o),

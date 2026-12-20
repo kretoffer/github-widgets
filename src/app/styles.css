@@ -611,3 +611,110 @@ small,
   background: currentColor;
   mask: url("/static/github-logo.svg") center / contain no-repeat;
 }
+
+.gallery {
+  display: block;
+  max-width: 1400px;
+  padding-top: 72px;
+  padding-bottom: 80px;
+}
+.gallery-intro {
+  max-width: 650px;
+  margin-bottom: 64px;
+}
+.gallery-eyebrow {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.gallery-intro h1 {
+  font-size: clamp(36px, 5vw, 60px);
+  letter-spacing: -0.05em;
+  margin: 12px 0;
+}
+.gallery-intro p {
+  color: var(--secondary);
+  font-size: 17px;
+  line-height: 1.7;
+}
+.gallery-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.gallery-heading h2 {
+  font-size: 20px;
+}
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 20px;
+}
+.gallery-card {
+  overflow: hidden;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.gallery-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-3px);
+}
+.gallery-preview {
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 20px;
+  background:
+    radial-gradient(var(--dots) 0.9px, transparent 1px) center/17px 17px,
+    var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.gallery-preview img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.gallery-card-copy {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+}
+.gallery-card-copy h3 {
+  color: var(--ink);
+  text-transform: none;
+  font-size: 16px;
+  letter-spacing: 0;
+  margin: 0 0 4px;
+}
+.gallery-card-copy p {
+  color: var(--secondary);
+  font-size: 13px;
+}
+.gallery-card-copy > svg {
+  color: var(--accent);
+}
+.gallery-github {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+@media (max-width: 780px) {
+  .gallery {
+    padding: 48px 16px;
+  }
+  .gallery-intro {
+    margin-bottom: 40px;
+  }
+  .gallery-heading {
+    flex-wrap: wrap;
+  }
+}

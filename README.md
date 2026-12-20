@@ -28,7 +28,7 @@
 
 ## Quick Start
 
-Open the official widget builder at [github-widgets.kretoffer.com](https://github-widgets.kretoffer.com), pick a widget, customize it, and copy the generated snippet into your `README.md`. That's it.
+Open the official widget builder at [github-widgets.kretoffer.com](https://github-widgets.kretoffer.com), choose a widget from the gallery, customize it in the builder, and copy the generated snippet into your `README.md`. That's it.
 
 ## Widgets
 
