@@ -19,6 +19,7 @@ import roadmap from "./templates/issues_roadmap";
 import info from "./templates/repo_info";
 import starred from "./templates/most_starred";
 import stack from "./templates/tech_stack";
+import leetcodeStats from "./templates/leetcode_stats";
 
 type Body = readonly [height: number, svg: string];
 function lines(text: string | null, capacity: number) {
@@ -161,44 +162,7 @@ const renderers: { [K in Id]: (data: Data[K], o: Inputs) => Body } = {
         .replaceAll("var(--widget-success, #3fb950)", "#ffa116"),
     ];
   },
-  "leetcode-stats": (data, o) => {
-    const solved = Object.fromEntries(
-      data.solved.map((x) => [x.difficulty, x.count]),
-    );
-    const totals = Object.fromEntries(
-      data.totals.map((x) => [x.difficulty, x.count]),
-    );
-    const total = totals.All || 0;
-    const entries = [
-      { name: "Easy", color: "#00b8a3" },
-      { name: "Medium", color: "#ffc01e" },
-      { name: "Hard", color: "#ff375f" },
-    ];
-    let offset = 0;
-    const stops = entries
-      .map(({ name, color }) => {
-        const start = offset;
-        const portion = total ? Math.max(0, (solved[name] || 0) / total) : 0;
-        offset = Math.min(1, offset + portion);
-        return `${color} ${start * 100}% ${offset * 100}%`;
-      })
-      .join(",");
-    const cards = entries
-      .map(
-        ({ name, color }) =>
-          `<div class="leet-level"><span style="color:${color}">${name}</span><span><strong>${(solved[name] || 0).toLocaleString("en-US")}</strong><small> / ${(totals[name] || 0).toLocaleString("en-US")}</small></span></div>`,
-      )
-      .join("");
-    const duration = +o["animation-duration"];
-    return [
-      210 + (o["header-text"] ? 50 : 0),
-      `<style>
-.leet-card{display:flex;align-items:center;justify-content:space-evenly;gap:12px;padding:12px;border:1px solid var(--widget-border,#30363d);border-radius:12px;background:var(--widget-surface,#161b22);${duration > 0 ? `animation:leet-appear ${duration}s ease both;` : ""}}
-.leet-ring{position:relative;width:${+o.width < 400 ? 110 : 140}px;height:${+o.width < 400 ? 110 : 140}px;flex:none}.leet-ring::before{content:"";position:absolute;inset:10%;border-radius:50%;background:conic-gradient(${stops},var(--widget-border,#30363d) ${offset * 100}% 100%)}.leet-ring::after{content:"";position:absolute;inset:calc(10% + 9px);border-radius:50%;background:var(--widget-surface,#161b22)}.leet-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--widget-text,#e6edf3);z-index:1}.leet-center strong{font-size:26px}.leet-center small,.leet-level small,.leet-rank{color:var(--widget-secondary,#a1a1a1);font-size:11px}.leet-levels{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0;max-width:180px}.leet-level{display:flex;justify-content:space-between;gap:5px;padding:8px 10px;border-radius:7px;background:var(--widget-background,#0d1117);font-size:13px}.leet-level strong{color:var(--widget-text,#e6edf3)}.leet-rank{text-align:center;padding-top:8px}@keyframes leet-appear{from{opacity:0}to{opacity:1}}
-</style>
-<div class="leet-card"><div class="leet-ring"><div class="leet-center"><strong>${(solved.All || 0).toLocaleString("en-US")}</strong><small>/ ${total.toLocaleString("en-US")} solved</small></div></div><div class="leet-levels">${cards}</div></div><div class="leet-rank">Global ranking · ${data.ranking.toLocaleString("en-US")}</div>`,
-    ];
-  },
+  "leetcode-stats": (data, o) => [0, leetcodeStats(data, o)],
   "repo-info": (r, o) => repository([r], o),
   "now-working-on": (r, o) => repository([r], o),
   "most-starred": (r, o) => repository(r, o, true),
@@ -312,6 +276,7 @@ const renderers: { [K in Id]: (data: Data[K], o: Inputs) => Body } = {
 };
 export function render<K extends Id>(id: K, data: Data[K], o: Inputs) {
   const [height, widget_content] = renderers[id](data, o);
+  if (id === "leetcode-stats") return widget_content;
   return base({
     height: height + (o.subtitle ? 36 : 0),
     subtitle: o.subtitle,
